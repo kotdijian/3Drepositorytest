@@ -8,7 +8,8 @@
 <style>
 html, body, #scene { height: 100%; margin: 0; }
 body { background: #222; color: white; font-family: sans-serif; }
-#status { position: absolute; inset: 1em auto auto 1em; }
+#status { position: absolute; inset: 1em 1em auto; z-index: 10; overflow-wrap: anywhere; }
+#status button { margin-top: .6em; }
 </style>
 <script type="importmap">
 {
@@ -23,19 +24,29 @@ body { background: #222; color: white; font-family: sans-serif; }
 </head>
 <body>
 <div id="scene"></div>
-<div id="status" role="status"></div>
+<div id="status" role="status"><div id="message"></div><button id="retry" hidden></button></div>
 <script type="module">
 const params = new URLSearchParams(location.search);
 const english = params.get("lang") === "en";
 document.documentElement.lang = english ? "en" : "ja";
 const status = document.getElementById("status");
-status.textContent = english ? "Loading 3DGS…" : "3DGSを読み込み中…";
+const message = document.getElementById("message");
+const retry = document.getElementById("retry");
+const webgl = params.has("webgl");
+retry.textContent = english ? "Retry with WebGL" : "WebGLで再試行";
+retry.onclick = () => {
+  const url = new URL(location.href);
+  url.searchParams.set("webgl", "1");
+  location.replace(url.href);
+};
+let stage = english ? "Viewer startup" : "ビューワーの起動";
+message.textContent = english ? "Loading 3DGS…" : "3DGSを読み込み中…";
 function showError(error) {
   console.error(error);
   status.hidden = false;
-  status.textContent = english
-    ? "Could not display 3DGS. Check the file, its URL and browser graphics support."
-    : "3DGSを表示できません。ファイル形式、URL、ブラウザの描画機能を確認してください。";
+  const detail = error?.message || error?.statusText || String(error);
+  message.textContent = stage + " — " + detail;
+  retry.hidden = webgl;
 }
 window.addEventListener("unhandledrejection", event => showError(event.reason));
 try {
@@ -46,9 +57,15 @@ try {
   if (!["https:", "http:"].includes(content.protocol) || !/\.(ply|sog)$/i.test(content.pathname)) {
     throw new Error("Expected a Gaussian PLY or SOG URL");
   }
+  stage = english ? "Model download" : "モデルの取得";
+  const response = await fetch(content.href);
+  if (!response.ok) throw new Error("HTTP " + response.status + " · " + decodeURIComponent(content.pathname));
+  stage = english ? "3D rendering" : "3D描画";
   const view = await createViewer({
     container: document.getElementById("scene"),
     contentUrl: content.href,
+    contents: response,
+    renderer: webgl ? "webgl" : "webgpu",
     settings: defaultSettings("object"),
     lang: document.documentElement.lang
   });
