@@ -4,7 +4,7 @@
 
 [公開ポータル](https://kotdijian.github.io/3Drepositorytest/) ・ [メッシュ版](https://kotdijian.github.io/3Drepositorytest/mesh/) ・ [3DGS版](https://kotdijian.github.io/3Drepositorytest/3dgs/)
 
-**English.** This repository contains two independent cultural heritage demos. The mesh viewer displays textured GLB models with bilingual catalogue records and a site map. The Gaussian splat viewer displays Gaussian PLY or SOG files with bilingual titles, sites, museums and descriptions. Each demo reads its own UTF-8 catalogue. Upload a model to the corresponding `models/` directory, then add one row to that demo’s catalogue using a relative path such as `models/sample.ply`.
+**English.** This repository contains two independent cultural heritage demos. The mesh viewer displays textured GLB models with bilingual catalogue records and a site map. The 3DGS catalogue records bilingual work titles, creators, materials and descriptions for Gaussian PLY or SOG files. The current viewer displays the titles and descriptions. Each demo reads its own UTF-8 catalogue. Upload a model to the corresponding `models/` directory, then add one row to that demo’s catalogue using a relative path such as `models/sample.ply`.
 
 ## フォルダ構成
 
@@ -27,10 +27,10 @@ Googleの `<model-viewer>` でテクスチャ付きメッシュを表示しま�
 
 ## 3DGS版で資料を公開する
 
-3DGSは、位置・広がり・向き・不透明度・色を持つガウシアンを重ねて資料の外観を表現します。このデモではSuperSplat Viewerで描画し、資料選択欄の横に遺跡名・館名・解説を表示します。
+3DGSは、位置・広がり・向き・不透明度・色を持つガウシアンを重ねて資料の外観を表現します。このデモではSuperSplat Viewerで作品を描画します。作品台帳には作品名・作者名・素材・解説を日英で記入できます。現在の閲覧画面に表示される作品情報は作品名と解説です。
 
 1. 3DGSソフトから書き出した**バイナリのガウシアンPLY**（`.ply`）または **SOG**（`.sog`）を `3dgs/models/` にアップロードします。PLYはガウシアン属性を含む形式を使います。XYZ・RGBのみの点群PLYやポリゴンメッシュPLYは対象外です。
-2. `3dgs/DDB.csv` に1行追加し、`id` と `splat_file` を記入します。たとえば `3dgs/models/sample.ply` を置いた場合は **`models/sample.ply`** と記入します。
+2. `3dgs/DDB.csv` に1行追加し、`id` と `splat_file` を記入します。たとえば、登録作品「猫又」のファイルは `3dgs/models/猫又.ply` にあるので、公開用のパスは **`models/猫又.ply`** です。
 3. 台帳もコミットし、Pagesへの反映後、3DGS版で資料を選びます。ファイルを置くだけでは一覧に追加されません。有効な台帳行がない間は「3DGSサンプルは準備中です」と表示されます。
 
 ## DDBの原稿書式
@@ -69,23 +69,27 @@ shioya,ShioyaKinseiJinja-Sekibo,models/ea510ce736104fbbb5f63a47f235a4a3.glb,Shio
 
 ### 3DGS版の列（10列）
 
+作品台帳は [3dgs/DDB.csv](3dgs/DDB.csv)、モデルの配置先は [3dgs/models/](3dgs/models/) です。表の順に原稿を用意します。
+
 | 列名 | 原稿に書く内容 |
 |---|---|
-| `id` | 資料の識別子。必須 |
-| `splat_file` | ガウシアンPLYまたはSOGのパス。必須 |
-| `title_ja`, `title_en` | 資料選択欄と見出しに表示する資料名 |
-| `site_ja`, `site_en` | 資料に対応する遺跡名 |
-| `museum_ja`, `museum_en` | 資料に対応する博物館・所蔵館名 |
-| `description_ja`, `description_en` | 資料またはシーンの解説文 |
+| `id` | 作品ごとに一意の識別子。必須。`0001` のように先頭にゼロを含む場合、表計算ソフトでは文字列として扱います。 |
+| `splat_file` | ガウシアンPLYまたはSOGのパス。必須。`3dgs/` を起点に、ファイル名と拡張子まで記入します。例：`models/猫又.ply` |
+| `title_ja`, `title_en` | 資料選択欄と見出しに表示する作品名。例：猫又／Nekomata (Mythical two-tailed cat) |
+| `creator_ja`, `creator_en` | 作者名の日本語・英語表記。 |
+| `material_ja`, `material_en` | 素材の日本語・英語表記。複数の素材を記す例：`木質粘土/石粉粘土/ポリパテ` |
+| `description_ja`, `description_en` | 作品またはシーンの解説文。セル内は1行で記入します。 |
 
-**CSVを直接編集するときのカンマの扱い**：半角カンマ `,` は列の区切りです。資料名・館名・解説などの値に半角カンマを含める場合は、下の `museum_en` の例 `"Sample Museum, Japan"` のように、値全体を半角の二重引用符で囲みます。囲まずに書くと、それ以降の値が別の列にずれます。日本語の読点 `、` はそのまま使えます。
-
-3DGS版では日英のどちらか一方が空欄なら、項目ごとにもう一方の原稿を表示します。両方の資料名が空欄なら `id` を表示します。次は架空の記入例です。実際にアップロードしたファイル名と資料情報に置き換えてください。
+**「猫又」の記入例**。台帳の先頭行を基に、モデルのパスを実際の配置先に合わせた例です。作者・素材・解説が未記入でも、末尾の6つの空欄を含む10列を保ちます。
 
 ```csv
-id,splat_file,title_ja,title_en,site_ja,site_en,museum_ja,museum_en,description_ja,description_en
-demo01,models/sample.ply,展示室の土器,Pottery on display,サンプル遺跡,Sample site,サンプル博物館,"Sample Museum, Japan",土器の口縁部と胴部を撮影した3DGS。,Gaussian splat of the rim and body of a pottery vessel.
+id,splat_file,title_ja,title_en,creator_ja,creator_en,material_ja,material_en,description_ja,description_en
+0001,models/猫又.ply,猫又,Nekomata (Mythical two-tailed cat),,,,,,
 ```
+
+**半角カンマの扱い**　CSVを直接編集する場合、半角カンマは列の区切りです。英語の素材をカンマで列挙するなら、`"Wood clay, stone powder clay, polyester putty"` のように値全体を半角の二重引用符で囲むと、3種類の素材が1つの `material_en` セルに収まります。スラッシュ `/` や日本語の読点 `、` はそのまま使えます。
+
+現在のビューワーは作品名と解説を選択言語で表示し、その欄が空ならもう一方の言語を使います。作品名が日英とも空なら `id` を表示します。作者名と素材は台帳に記録できますが、現行の画面には表示されません。
 
 ## 自分のGitHub Pagesで公開する
 
