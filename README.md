@@ -2,9 +2,26 @@
 
 文化財の3DデータをGitHub Pagesで公開するためのデモです。飛騨市の縄文石棒を収録したメッシュ版と、ガウシアンスプラッティング（3DGS）版を選べます。各デモが独自の資料台帳を読み込むので、扱う遺跡・博物館や資料の件数はそれぞれ自由に設定できます。
 
-[公開ポータル](https://kotdijian.github.io/3Drepositorytest/) ・ [メッシュ版](https://kotdijian.github.io/3Drepositorytest/mesh/) ・ [3DGS版](https://kotdijian.github.io/3Drepositorytest/3dgs/)
+[公開ポータル](https://kotdijian.github.io/3Drepositorytest/) ・ [メッシュ版](https://kotdijian.github.io/3Drepositorytest/mesh/) ・ [メッシュ版・地図なし](https://kotdijian.github.io/3Drepositorytest/mesh/?map=0) ・ [3DGS版](https://kotdijian.github.io/3Drepositorytest/3dgs/)
 
-**English.** This repository contains two independent cultural heritage demos. The mesh viewer displays textured GLB models with bilingual catalogue records and a site map. The 3DGS catalogue records bilingual work titles, creators, materials and descriptions for Gaussian PLY or SOG files. The viewer displays these fields in the selected language. Each demo reads its own UTF-8 catalogue. Upload a model to the corresponding `models/` directory, then add one row to that demo’s catalogue using a relative path such as `models/sample.ply`.
+**English.** This repository contains two independent cultural heritage demos. The mesh viewer displays textured GLB models with bilingual catalogue records and an optional site map. The 3DGS catalogue records bilingual work titles, creators, materials and descriptions for Gaussian PLY or SOG files. The viewer displays these fields in the selected language. Each demo reads its own UTF-8 catalogue. Upload a model to the corresponding `models/` directory, then add one row to that demo’s catalogue using a relative path such as `models/sample.ply`.
+
+## 公開前に確認すること
+
+**このGitHub Pagesサイトは、少数の資料で閲覧・登録方法を試すデモです。** 継続的に多数の資料を公開する場合は、モデルの配信、アクセス権管理、原本の保存・バックアップを担う基盤を別途設計してください。Gitでは大きなバイナリファイルを差し替えるたびに旧版も履歴に残り、リポジトリ容量やクローン時の転送量が増えます。Pagesにも公開サイト1 GBの上限と月100 GBのソフト帯域制限があります。[GitHub Pagesの利用制限](https://docs.github.com/ja/pages/getting-started-with-github-pages/github-pages-limits)
+
+**公開リポジトリに置いたGLB・PLY・SOGは、そのファイル自体を誰でもダウンロードできます。** ビューワーのダウンロードボタンの有無にかかわらず、リポジトリや配信URLから取得できます。公開可能な解像度の派生データを用意し、権利者・所蔵者との合意や利用条件を確認してください。地図なし表示でも、公開CSVや説明文に含まれる所在地・緯度経度は取得できます。非公開にする地点情報は公開用原稿から除いてください。
+
+### 1ファイル25 MBを超える場合
+
+このデモは、ブラウザから手動登録できるよう**公開用モデル1ファイルを25 MB未満**にする運用です。GitHubのブラウザアップロードの正確な上限は **25 MiB（26,214,400バイト）** です。通常のGitでプッシュする場合は100 MiBを超えるファイルが拒否されます。アップロード方法を変えても閲覧者が受け取るデータ量は減りません。[GitHubのファイルサイズ制限](https://docs.github.com/ja/repositories/working-with-files/managing-large-files/about-large-files-on-github)
+
+| モデル | 公開用ファイルの作り方 |
+|---|---|
+| メッシュ（GLB） | 原本を保管し、複製でテクスチャの解像度・圧縮率を調整します。必要に応じてポリゴン数を減らし、GLBに再出力して容量と細部の見え方を確認します。 |
+| 3DGS（PLY） | **SuperSplat Convert** の **Input Files** にPLYを入れ、出力形式に **Compressed PLY** を選びます。まず **Decimate**（間引き）をオフにして変換し、出力サイズを確認します。`作品名.compressed.ply` を `3dgs/models/` に置き、DDBの `splat_file` を `models/作品名.compressed.ply` に更新します。まだ大きい場合は、対応済みのSOG形式も試せます。[SuperSplat Convert](https://superspl.at/convert) |
+
+必要な画質を保つと上限を超える場合は、作品ファイルを大容量配信向けのオブジェクトストレージ等に置き、DDBの `file` または `splat_file` にHTTPSの直接配信URLを記入できます。別ドメインの配信元ではPagesからの読み込みを許可するCORS設定が必要です。3DGSのURLはパスの末尾を `.ply` または `.sog` にします。
 
 ## フォルダ構成
 
@@ -19,9 +36,11 @@
 
 ## メッシュ版で資料を公開する
 
+ポータルで「位置情報・地図あり」または「位置情報・地図なし（旧版表示）」を選びます。両方とも同じGLBとDDBを使います。旧版表示（`mesh/?map=0`）では遺跡・所在地の欄と地図を省き、解説をパネル全体に表示します。緯度・経度・ズームの列は不要です。既存の `mesh/` URLでは地図あり表示が開きます。
+
 Googleの `<model-viewer>` でテクスチャ付きメッシュを表示します。資料を選ぶと、モデルとともに年代・出土遺跡・所蔵機関・報告書などを表示し、地図をその資料の緯度経度に移動します。Languageで日英の解説を切り替えられます。
 
-1. GLBを `mesh/models/` にアップロードします。このデモのファイルサイズの目安は1点20 MB未満です。
+1. GLBを `mesh/models/` にアップロードします。GLBは読み込みやすさを考え、余裕を持って1点20 MB未満を目安とします。
 2. `mesh/DDB.csv` に資料の行を追加します。たとえば `mesh/models/sekibo.glb` を置いた場合、`file` 欄には **`models/sekibo.glb`** と記入します。
 3. 変更をコミットし、Pagesへの反映後、メッシュ版のModel欄で追加資料を選びます。資料名・解説・地図の位置も確認します。
 
@@ -114,6 +133,29 @@ id,splat_file,title_ja,title_en,creator_ja,creator_en,material_ja,material_en,de
 **半角カンマの扱い**　CSVを直接編集する場合、半角カンマは列の区切りです。英語の素材をカンマで列挙するなら、`"Wood clay, stone powder clay, polyester putty"` のように値全体を半角の二重引用符で囲むと、3種類の素材が1つの `material_en` セルに収まります。スラッシュ `/` や日本語の読点 `、` はそのまま使えます。
 
 ビューワーは作品名・作者名・素材・解説を選択言語で表示し、その欄が空ならもう一方の言語を使います。作品名が日英とも空なら `id` を表示します。
+
+## DDBをカスタマイズするときのコード修正
+
+列の順序はデータと一緒に移動できます。内部管理用の列を追加するだけならコードの修正は不要です。列名はプログラムが値を取り出すキーなので、画面上の見出しだけ変えたい場合は表示ラベルを編集します。列名を変更する場合は、CSVのヘッダーとその列を読むコードを同じコミットで更新します。
+
+| 変更したい箇所 | 修正するファイルと処理 |
+|---|---|
+| メッシュ版のプルダウン・識別子 | [mesh/index.html](mesh/index.html) の `setupModelSelector()` が `label` と `id` を使います。`id` を改名するなら、資料選択・言語切替のイベント内の `model.id` も更新します。 |
+| メッシュ版のモデル・解説・地図 | 同ファイルの `showModel()` が `viewer.src = model.file` と解説表を設定します。`_ja`・`_en` は `suffix` で切り替えます。座標列は `updateMap()` の `model.lat`・`model.lon`・`model.zoom` を変更します。 |
+| 3DGS版の作品情報 | [3dgs/index.html](3dgs/index.html) の `refresh()` が `local(row, "title")` などで言語別の列を読み、作者・素材を表示します。見出しと値の表示先は同ファイルの `aside` 内にあります。 |
+| 3DGS版のファイル列・識別子 | 同ファイルの `load()` が `row.id && row.splat_file` で登録行を選び、`refresh()` が選択した行のパスを描画ページに渡します。`splat_file` を改名したら両方の参照を更新します。`id` を改名した場合も一覧と作品名の代替表示を含め全参照を更新します。 |
+
+**例1：メッシュ版に収蔵番号を追加する。** `mesh/DDB.csv` に `accession_no` 列を追加し、`showModel()` の解説表テンプレート内に次の1行を加えます。入力値は既存の `escapeHTML()` を通します。
+
+```html
+<tr><th>${label("Accession no.", "収蔵番号")}</th><td>${escapeHTML(model.accession_no)}</td></tr>
+```
+
+**例2：3DGS版の作者列を改名する。** ヘッダーを `creator_ja,creator_en` から `artist_ja,artist_en` に変更したら、`refresh()` の表示項目のキーも `creator` から `artist` に変更します。このキーはHTML要素のIDにも使われるので、`aside` 内の `creator-row`・`creator-label`・`creator` をそれぞれ `artist-row`・`artist-label`・`artist` にそろえます。変更後は日英の表示、片方の言語が空欄の作品、別作品への切替を確認します。通常の列追加・改名では共有CSVパーサー `shared/csv.js` の編集は不要です。
+
+## 次期実装予定
+
+次期実装では **BagIt形式（RFC 8493）** への対応を予定しています。資料ファイルとチェックサム一覧をパッケージとして扱い、受け渡し時に内容を検証できるようにするための計画です。現行版はDDBとモデルファイルを個別に登録する方式です。[BagIt仕様（RFC 8493）](https://www.rfc-editor.org/rfc/rfc8493)
 
 ## 自分のGitHub Pagesで公開する
 

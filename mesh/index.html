@@ -9,8 +9,10 @@
 src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js">
 </script>
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+const showLocation = new URLSearchParams(location.search).get("map") !== "0";
+document.documentElement.classList.toggle("no-location", !showLocation);
+</script>
 
 <style>
 body {
@@ -50,6 +52,9 @@ model-viewer {
   height: 40%;
   border-top: 1px solid #ccc;
 }
+
+.no-location #map-panel, .no-location .location-field { display: none; }
+.no-location #text-panel { height: 100%; }
 
 #map {
   width: 100%;
@@ -155,14 +160,23 @@ const description = document.getElementById("description");
 let models = [];
 let currentLanguage = "ja";
 
-const map = L.map("map").setView([36.32, 137.13], 10);
-
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  maxZoom: 19,
-  attribution: "&copy; OpenStreetMap contributors"
-}).addTo(map);
-
-let marker = L.marker([36.32, 137.13]).addTo(map);
+let selectedModel;
+let map, marker;
+if (showLocation) {
+  const stylesheet = document.createElement("link");
+  stylesheet.rel = "stylesheet";
+  stylesheet.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+  document.head.appendChild(stylesheet);
+  import("https://unpkg.com/leaflet@1.9.4/dist/leaflet-src.esm.js").then(L => {
+    map = L.map("map");
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+    marker = L.marker([0, 0]);
+    if (selectedModel) updateMap(selectedModel);
+  }).catch(error => console.error("Map loading error:", error));
+}
 
 fetch("DDB.csv")
   .then(response => {
@@ -218,11 +232,11 @@ function showModel(model) {
         <th>${label("Period", "時代")}</th>
         <td>${escapeHTML(model["period" + suffix])}</td>
       </tr>
-      <tr>
+      <tr class="location-field">
         <th>${label("Site", "遺跡")}</th>
         <td>${escapeHTML(model["site" + suffix])}</td>
       </tr>
-      <tr>
+      <tr class="location-field">
         <th>${label("Location", "所在地")}</th>
         <td>
           ${escapeHTML(model["city" + suffix])},
@@ -265,7 +279,8 @@ function showModel(model) {
     </p>
   `;
 
-  updateMap(model);
+  selectedModel = model;
+  if (map) updateMap(model);
 }
 
 function updateMap(model) {
@@ -274,11 +289,13 @@ function updateMap(model) {
   const zoom = parseInt(model.zoom || "13", 10);
 
   if (Number.isNaN(lat) || Number.isNaN(lon)) {
-    console.warn("Latitude or longitude is missing:", model.id);
+    marker.remove();
+    document.getElementById("map-panel").hidden = true;
     return;
   }
 
-  marker.setLatLng([lat, lon]);
+  document.getElementById("map-panel").hidden = false;
+  marker.setLatLng([lat, lon]).addTo(map);
   marker.bindPopup(
     escapeHTML(model["title_" + currentLanguage] || model.label || model.id)
   );
