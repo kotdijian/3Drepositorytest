@@ -78,11 +78,13 @@ shioya,ShioyaKinseiJinja-Sekibo,models/ea510ce736104fbbb5f63a47f235a4a3.glb,Shio
 | `museum_ja`, `museum_en` | 資料に対応する博物館・所蔵館名 |
 | `description_ja`, `description_en` | 資料またはシーンの解説文 |
 
+**CSVを直接編集するときのカンマの扱い**：半角カンマ `,` は列の区切りです。資料名・館名・解説などの値に半角カンマを含める場合は、下の `museum_en` の例 `"Sample Museum, Japan"` のように、値全体を半角の二重引用符で囲みます。囲まずに書くと、それ以降の値が別の列にずれます。日本語の読点 `、` はそのまま使えます。
+
 3DGS版では日英のどちらか一方が空欄なら、項目ごとにもう一方の原稿を表示します。両方の資料名が空欄なら `id` を表示します。次は架空の記入例です。実際にアップロードしたファイル名と資料情報に置き換えてください。
 
 ```csv
 id,splat_file,title_ja,title_en,site_ja,site_en,museum_ja,museum_en,description_ja,description_en
-demo01,models/sample.ply,展示室の土器,Pottery on display,サンプル遺跡,Sample site,サンプル博物館,Sample museum,土器の口縁部と胴部を撮影した3DGS。,Gaussian splat of the rim and body of a pottery vessel.
+demo01,models/sample.ply,展示室の土器,Pottery on display,サンプル遺跡,Sample site,サンプル博物館,"Sample Museum, Japan",土器の口縁部と胴部を撮影した3DGS。,Gaussian splat of the rim and body of a pottery vessel.
 ```
 
 ## 自分のGitHub Pagesで公開する
