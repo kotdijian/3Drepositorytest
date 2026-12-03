@@ -4,7 +4,7 @@
 
 [公開ポータル](https://kotdijian.github.io/3Drepositorytest/) ・ [メッシュ版](https://kotdijian.github.io/3Drepositorytest/mesh/) ・ [3DGS版](https://kotdijian.github.io/3Drepositorytest/3dgs/)
 
-**English.** This repository contains two independent cultural heritage demos. The mesh viewer displays textured GLB models with bilingual catalogue records and a site map. The 3DGS catalogue records bilingual work titles, creators, materials and descriptions for Gaussian PLY or SOG files. The current viewer displays the titles and descriptions. Each demo reads its own UTF-8 catalogue. Upload a model to the corresponding `models/` directory, then add one row to that demo’s catalogue using a relative path such as `models/sample.ply`.
+**English.** This repository contains two independent cultural heritage demos. The mesh viewer displays textured GLB models with bilingual catalogue records and a site map. The 3DGS catalogue records bilingual work titles, creators, materials and descriptions for Gaussian PLY or SOG files. The viewer displays these fields in the selected language. Each demo reads its own UTF-8 catalogue. Upload a model to the corresponding `models/` directory, then add one row to that demo’s catalogue using a relative path such as `models/sample.ply`.
 
 ## フォルダ構成
 
@@ -27,10 +27,10 @@ Googleの `<model-viewer>` でテクスチャ付きメッシュを表示しま�
 
 ## 3DGS版で資料を公開する
 
-3DGSは、位置・広がり・向き・不透明度・色を持つガウシアンを重ねて資料の外観を表現します。このデモではSuperSplat Viewerで作品を描画します。作品台帳には作品名・作者名・素材・解説を日英で記入できます。現在の閲覧画面に表示される作品情報は作品名と解説です。
+3DGSは、位置・広がり・向き・不透明度・色を持つガウシアンを重ねて資料の外観を表現します。このデモではSuperSplat Viewerで作品を描画します。作品台帳には作品名・作者名・素材・解説を日英で記入できます。作品を選ぶと作品名・作者名・素材・解説を表示します。作者や素材が未記入の場合、その項目は非表示になります。
 
 1. 3DGSソフトから書き出した**バイナリのガウシアンPLY**（`.ply`）または **SOG**（`.sog`）を `3dgs/models/` にアップロードします。PLYはガウシアン属性を含む形式を使います。XYZ・RGBのみの点群PLYやポリゴンメッシュPLYは対象外です。
-2. `3dgs/DDB.csv` に1行追加し、`id` と `splat_file` を記入します。たとえば、登録作品「猫又」のファイルは `3dgs/models/猫又.ply` にあるので、公開用のパスは **`models/猫又.ply`** です。
+2. `3dgs/DDB.csv` に1行追加し、`id` と `splat_file` を記入します。たとえば、登録作品「猫又」のファイルは `3dgs/models/猫又.ply` にあるので、`splat_file` 欄には **`猫又.ply`** または **`models/猫又.ply`** と記入できます。
 3. 台帳もコミットし、Pagesへの反映後、3DGS版で資料を選びます。ファイルを置くだけでは一覧に追加されません。有効な台帳行がない間は「3DGSサンプルは準備中です」と表示されます。
 
 ## DDBの原稿書式
@@ -74,7 +74,7 @@ shioya,ShioyaKinseiJinja-Sekibo,models/ea510ce736104fbbb5f63a47f235a4a3.glb,Shio
 | 列名 | 原稿に書く内容 |
 |---|---|
 | `id` | 作品ごとに一意の識別子。必須。`0001` のように先頭にゼロを含む場合、表計算ソフトでは文字列として扱います。 |
-| `splat_file` | ガウシアンPLYまたはSOGのパス。必須。`3dgs/` を起点に、ファイル名と拡張子まで記入します。例：`models/猫又.ply` |
+| `splat_file` | ガウシアンPLYまたはSOGのパス。必須。ファイル名のみの場合は `3dgs/models/` 内を参照します。相対パスの場合は `3dgs/` が起点です。例：`models/猫又.ply` |
 | `title_ja`, `title_en` | 資料選択欄と見出しに表示する作品名。例：猫又／Nekomata (Mythical two-tailed cat) |
 | `creator_ja`, `creator_en` | 作者名の日本語・英語表記。 |
 | `material_ja`, `material_en` | 素材の日本語・英語表記。複数の素材を記す例：`木質粘土/石粉粘土/ポリパテ` |
@@ -89,7 +89,7 @@ id,splat_file,title_ja,title_en,creator_ja,creator_en,material_ja,material_en,de
 
 **半角カンマの扱い**　CSVを直接編集する場合、半角カンマは列の区切りです。英語の素材をカンマで列挙するなら、`"Wood clay, stone powder clay, polyester putty"` のように値全体を半角の二重引用符で囲むと、3種類の素材が1つの `material_en` セルに収まります。スラッシュ `/` や日本語の読点 `、` はそのまま使えます。
 
-現在のビューワーは作品名と解説を選択言語で表示し、その欄が空ならもう一方の言語を使います。作品名が日英とも空なら `id` を表示します。作者名と素材は台帳に記録できますが、現行の画面には表示されません。
+ビューワーは作品名・作者名・素材・解説を選択言語で表示し、その欄が空ならもう一方の言語を使います。作品名が日英とも空なら `id` を表示します。
 
 ## 自分のGitHub Pagesで公開する
 

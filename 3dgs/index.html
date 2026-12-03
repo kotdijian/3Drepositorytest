@@ -8,6 +8,7 @@ header,aside{padding:1rem 1.5rem}
 h1{margin:.3rem 0;font-size:1.5rem} a{color:#265e51}
 main{display:grid;grid-template-columns:minmax(0,3fr) minmax(16rem,1fr)}
 iframe{width:100%;height:75vh;border:0;background:#222}
+dt{font-weight:600} dd{margin:0 0 .75rem}
 label,select{display:block} select{max-width:100%;padding:.35rem;margin-bottom:.75rem}
 #status{padding:1rem 1.5rem}
 @media(max-width:700px){main{display:flex;flex-direction:column-reverse} iframe{height:55vh}}
@@ -17,7 +18,11 @@ label,select{display:block} select{max-width:100%;padding:.35rem;margin-bottom:.
 <p id="status" role="status">台帳を読み込み中…</p>
 <main id="catalog" style="display:none">
 <iframe id="scene" title="3D Gaussian Splatting" allowfullscreen></iframe>
-<aside><label for="record" id="record-label">資料</label><select id="record"></select><h2 id="title"></h2><p id="site"></p><p id="museum"></p><p id="description"></p></aside>
+<aside><label for="record" id="record-label">資料</label><select id="record"></select><h2 id="title"></h2>
+<dl id="details">
+  <div id="creator-row"><dt id="creator-label">作者</dt><dd id="creator"></dd></div>
+  <div id="material-row"><dt id="material-label">素材</dt><dd id="material"></dd></div>
+</dl><p id="description"></p></aside>
 </main>
 <script src="../shared/csv.js"></script>
 <script>
@@ -44,12 +49,18 @@ function refresh() {
   el("catalog").style.removeProperty("display");
   el("record-label").textContent = ja ? "資料" : "Record";
   el("title").textContent = local(row, "title") || row.id;
-  el("site").textContent = local(row, "site");
-  el("museum").textContent = local(row, "museum");
+  for (const [key, label] of [["creator", ja ? "作者" : "Creator"], ["material", ja ? "素材" : "Material"]]) {
+    const value = local(row, key);
+    el(key + "-label").textContent = label;
+    el(key).textContent = value;
+    el(key + "-row").hidden = !value;
+  }
   el("description").textContent = local(row, "description");
   if (active !== row) {
     active = row;
-    const query = new URLSearchParams({content:row.splat_file, lang});
+    const file = row.splat_file;
+    const content = file.includes("/") ? file : "models/" + file;
+    const query = new URLSearchParams({content, lang});
     el("scene").src = "splat.html?" + query;
   }
 }
