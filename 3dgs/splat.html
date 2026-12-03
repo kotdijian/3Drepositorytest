@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gaussian splat viewer</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@playcanvas/supersplat-viewer@1.43.3/dist/viewer.css">
+<style>
+html, body, #scene { height: 100%; margin: 0; }
+body { background: #222; color: white; font-family: sans-serif; }
+#status { position: absolute; inset: 1em auto auto 1em; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "playcanvas": "https://cdn.jsdelivr.net/npm/playcanvas@2.24.3/build/playcanvas.mjs",
+    "playcanvas/": "https://cdn.jsdelivr.net/npm/playcanvas@2.24.3/",
+    "supersplat": "https://cdn.jsdelivr.net/npm/@playcanvas/supersplat-viewer@1.43.3/dist/viewer.js",
+    "splat-settings": "https://cdn.jsdelivr.net/npm/@playcanvas/supersplat-viewer@1.43.3/dist/settings.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="scene"></div>
+<div id="status" role="status"></div>
+<script type="module">
+const params = new URLSearchParams(location.search);
+const english = params.get("lang") === "en";
+document.documentElement.lang = english ? "en" : "ja";
+const status = document.getElementById("status");
+status.textContent = english ? "Loading 3DGS…" : "3DGSを読み込み中…";
+function showError(error) {
+  console.error(error);
+  status.hidden = false;
+  status.textContent = english
+    ? "Could not display 3DGS. Check the file, its URL and browser graphics support."
+    : "3DGSを表示できません。ファイル形式、URL、ブラウザの描画機能を確認してください。";
+}
+window.addEventListener("unhandledrejection", event => showError(event.reason));
+try {
+  const [{ createViewer }, { defaultSettings }] = await Promise.all([
+    import("supersplat"), import("splat-settings")
+  ]);
+  const content = new URL(params.get("content") || "", location.href);
+  if (!["https:", "http:"].includes(content.protocol) || !/\.(ply|sog)$/i.test(content.pathname)) {
+    throw new Error("Expected a Gaussian PLY or SOG URL");
+  }
+  const view = await createViewer({
+    container: document.getElementById("scene"),
+    contentUrl: content.href,
+    settings: defaultSettings("object"),
+    lang: document.documentElement.lang
+  });
+  view.app.assets.on("error", (error, asset) => {
+    if (asset.type === "gsplat") showError(error);
+  });
+  const onFirstFrame = () => {
+    view.frameScene();
+    status.hidden = true;
+  };
+  if (view.state.loaded) onFirstFrame();
+  else view.events.once("firstFrame", onFirstFrame);
+} catch (error) {
+  showError(error);
+}
+</script>
+</body>
+</html>

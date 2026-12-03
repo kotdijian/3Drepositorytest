@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3DGS | 文化遺産の3D公開デモ</title>
+<style>
+body{margin:0;color:#263932;font:1rem/1.6 system-ui,sans-serif;background:#f6f4ee}
+header,aside{padding:1rem 1.5rem}
+h1{margin:.3rem 0;font-size:1.5rem} a{color:#265e51}
+main{display:grid;grid-template-columns:minmax(0,3fr) minmax(16rem,1fr)}
+iframe{width:100%;height:75vh;border:0;background:#222}
+label,select{display:block} select{max-width:100%;padding:.35rem;margin-bottom:.75rem}
+#status{padding:1rem 1.5rem}
+@media(max-width:700px){main{display:flex;flex-direction:column-reverse} iframe{height:55vh}}
+</style></head><body>
+<header><a href="../">← デモ一覧 / Demos</a><h1>3D Gaussian Splatting</h1>
+<label for="language">Language</label><select id="language"><option value="ja">日本語</option><option value="en">English</option></select></header>
+<p id="status" role="status">台帳を読み込み中…</p>
+<main id="catalog" style="display:none">
+<iframe id="scene" title="3D Gaussian Splatting" allowfullscreen></iframe>
+<aside><label for="record" id="record-label">資料</label><select id="record"></select><h2 id="title"></h2><p id="site"></p><p id="museum"></p><p id="description"></p></aside>
+</main>
+<script src="../shared/csv.js"></script>
+<script>
+const el = id => document.getElementById(id);
+let records = [];
+let failed = false;
+let active;
+function refresh() {
+  const lang = el("language").value;
+  const ja = lang === "ja";
+  document.documentElement.lang = lang;
+  if (!records.length) {
+    el("status").textContent = failed
+      ? (ja ? "資料台帳を読み込めませんでした。" : "The catalogue could not be loaded.")
+      : (ja ? "3DGSサンプルは準備中です。" : "The 3DGS samples are being prepared.");
+    return;
+  }
+  const local = (row, key) => row[key + "_" + lang] || row[key + (ja ? "_en" : "_ja")] || "";
+  const index = Math.max(0, el("record").selectedIndex);
+  el("record").replaceChildren(...records.map(row => new Option(local(row, "title") || row.id, row.id)));
+  el("record").selectedIndex = index;
+  const row = records[index];
+  el("status").hidden = true;
+  el("catalog").style.removeProperty("display");
+  el("record-label").textContent = ja ? "資料" : "Record";
+  el("title").textContent = local(row, "title") || row.id;
+  el("site").textContent = local(row, "site");
+  el("museum").textContent = local(row, "museum");
+  el("description").textContent = local(row, "description");
+  if (active !== row) {
+    active = row;
+    const query = new URLSearchParams({content:row.splat_file, lang});
+    el("scene").src = "splat.html?" + query;
+  }
+}
+el("record").addEventListener("change", refresh);
+el("language").addEventListener("change", refresh);
+async function load() {
+  try {
+    const response = await fetch("DDB.csv");
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    records = parseCSV(await response.text()).filter(row => row.id && row.splat_file);
+  } catch (error) {
+    console.error(error);
+    failed = true;
+  }
+  refresh();
+}
+load();
+</script></body></html>
